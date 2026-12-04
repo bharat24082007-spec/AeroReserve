@@ -415,24 +415,28 @@ public class PassengerAndSeatScreen {
     }
 
     private void updateFareSummary() {
-        if (selectedSeatNos.isEmpty()) {
-            seatSelectionSummaryLabel.setText("None (0 of " + passengerCount + ")");
-        } else {
-            seatSelectionSummaryLabel.setText(String.join(", ", selectedSeatNos) +
-                    " (" + selectedSeatNos.size() + "/" + passengerCount + ")");
+        if (seatSelectionSummaryLabel != null) {
+            if (selectedSeatNos.isEmpty()) {
+                seatSelectionSummaryLabel.setText("None (0 of " + passengerCount + ")");
+            } else {
+                seatSelectionSummaryLabel.setText(String.join(", ", selectedSeatNos) +
+                        " (" + selectedSeatNos.size() + "/" + passengerCount + ")");
+            }
         }
 
-        ArrayList<Seat> tempSeats = new ArrayList<>();
-        for (String sNo : selectedSeatNos) {
-            Seat s = flight.getSeatByNumber(sNo);
-            if (s != null) tempSeats.add(s);
-        }
-        while (tempSeats.size() < passengerCount) {
-            tempSeats.add(new Seat("TEMP", Seat.SeatType.MIDDLE));
-        }
+        if (liveFareLabel != null) {
+            ArrayList<Seat> tempSeats = new ArrayList<>();
+            for (String sNo : selectedSeatNos) {
+                Seat s = flight.getSeatByNumber(sNo);
+                if (s != null) tempSeats.add(s);
+            }
+            while (tempSeats.size() < passengerCount) {
+                tempSeats.add(new Seat("TEMP", Seat.SeatType.MIDDLE));
+            }
 
-        double total = BookingService.calculateFare(flight, tempSeats, selectedBaggage);
-        liveFareLabel.setText("₹" + String.format("%,.0f", total));
+            double total = BookingService.calculateFare(flight, tempSeats, selectedBaggage);
+            liveFareLabel.setText("₹" + String.format("%,.0f", total));
+        }
     }
 
     private HBox createLegendBox() {

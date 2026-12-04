@@ -49,34 +49,45 @@ public class LoginScreen {
 
     private void createUI() {
         root = new StackPane();
-        root.setStyle("-fx-background-color: #F1F5F9;");
-        root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(32));
+        root.setStyle("-fx-background-color: #F6F7F9;");
 
-        // Centered split container
-        HBox splitCard = new HBox(0);
-        splitCard.setMaxWidth(920);
-        splitCard.setMaxHeight(560);
-        splitCard.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-width: 1; " +
-                "-fx-border-radius: 14; -fx-background-radius: 14; " +
-                "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 24, 0, 0, 8);");
+        // Full-bleed proportional split layout (42% brand / 58% auth)
+        HBox splitLayout = new HBox(0);
+        splitLayout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
 
         VBox brandPanel = createBrandPanel();
-        brandPanel.setPrefWidth(400);
-        brandPanel.setMinWidth(370);
+        brandPanel.setMinWidth(400);
+        brandPanel.setMaxWidth(720);
+        brandPanel.prefWidthProperty().bind(root.widthProperty().multiply(0.42));
 
         VBox formPanel = createFormPanel();
-        HBox.setHgrow(formPanel, Priority.ALWAYS);
+        formPanel.setMaxWidth(460);
+        formPanel.setPrefWidth(460);
+        formPanel.setMaxHeight(540);
+        formPanel.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-width: 1; " +
+                "-fx-border-radius: 14; -fx-background-radius: 14; -fx-padding: 38 42 36 42; " +
+                "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.06), 20, 0, 0, 6);");
 
-        splitCard.getChildren().addAll(brandPanel, formPanel);
-        root.getChildren().add(splitCard);
+        StackPane rightArea = new StackPane(formPanel);
+        rightArea.setStyle("-fx-background-color: #F6F7F9;");
+        rightArea.setAlignment(Pos.CENTER);
+        rightArea.setPadding(new Insets(40, 56, 40, 56));
+        HBox.setHgrow(rightArea, Priority.ALWAYS);
+
+        splitLayout.getChildren().addAll(brandPanel, rightArea);
+        root.getChildren().add(splitLayout);
     }
 
     private VBox createBrandPanel() {
-        VBox panel = new VBox(24);
+        VBox panel = new VBox(28);
         panel.getStyleClass().add("login-brand-panel");
-        panel.setStyle("-fx-background-color: #0F172A; -fx-background-radius: 13 0 0 13; -fx-padding: 40 36 36 36;");
-        panel.setAlignment(Pos.TOP_LEFT);
+        panel.setStyle("-fx-background-color: #0F172A; -fx-padding: 56 56 48 56;");
+        panel.setAlignment(Pos.CENTER_LEFT);
+
+        VBox inner = new VBox(28);
+        inner.setMaxWidth(440);
+        inner.setAlignment(Pos.TOP_LEFT);
+        VBox.setVgrow(inner, Priority.ALWAYS);
 
         // Brand mark
         HBox brandRow = new HBox(10);
@@ -113,7 +124,8 @@ public class LoginScreen {
                 createMiniMetric("180 Seats", "Live interactive cabin layout")
         );
 
-        panel.getChildren().addAll(brandRow, copyBox, routeCard, spacer, statsRow);
+        inner.getChildren().addAll(brandRow, copyBox, routeCard, spacer, statsRow);
+        panel.getChildren().add(inner);
         return panel;
     }
 
@@ -166,7 +178,7 @@ public class LoginScreen {
 
     private VBox createFormPanel() {
         VBox panel = new VBox(18);
-        panel.getStyleClass().add("login-form-panel");
+        panel.setStyle("-fx-background-color: #FFFFFF;");
         panel.setAlignment(Pos.CENTER_LEFT);
 
         VBox head = new VBox(4);

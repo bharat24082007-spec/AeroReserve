@@ -100,11 +100,12 @@ public class AeroReserveApp extends Application {
         // Begin with the login screen
         showLoginScreen();
 
-        // Window settings
+        // Window settings — launch maximized to fill the screen
         stage.setTitle("AeroReserve — Flight Reservation System");
         stage.setMinWidth(1024);
         stage.setMinHeight(680);
         stage.setScene(scene);
+        stage.setMaximized(true);
         stage.show();
     }
 
