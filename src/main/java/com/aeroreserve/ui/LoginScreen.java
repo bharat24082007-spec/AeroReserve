@@ -9,104 +9,195 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.Separator;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.QuadCurve;
 
 /**
- * LoginScreen provides the initial authentication interface.
- * 
- * It features a toggle tab between:
- *  1. Login (existing customers and admins)
- *  2. Create Account (new customer registration)
- * 
- * Strict error handling:
- *  - Inline error labels only (no alert popups, as specified in requirements).
- *  - Catches InvalidInputException and UserAlreadyExistsException.
+ * LoginScreen provides a split-panel authentication interface.
  */
 public class LoginScreen {
 
-    // Main container
     private StackPane root;
 
-    // Active tab state: true = login tab, false = register tab
-    private boolean isLoginTab = true;
-
-    // Login tab form controls
     private TextField loginEmailField;
     private PasswordField loginPasswordField;
     private Label loginErrorLabel;
 
-    // Register tab form controls
     private TextField regNameField;
     private TextField regEmailField;
     private PasswordField regPasswordField;
     private Label regErrorLabel;
     private Label regSuccessLabel;
 
-    // Form containers
     private VBox loginFormBox;
     private VBox registerFormBox;
     private Button loginTabBtn;
     private Button registerTabBtn;
 
-    /**
-     * Constructor sets up the UI components and layout.
-     */
     public LoginScreen() {
         createUI();
     }
 
-    /**
-     * Builds the complete Login / Register UI tree.
-     */
     private void createUI() {
         root = new StackPane();
-        root.getStyleClass().add("login-bg");
+        root.setStyle("-fx-background-color: #F1F5F9;");
         root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(32));
 
-        // Center white card containing the branding and form
-        VBox card = new VBox(20);
-        card.getStyleClass().add("login-card");
-        card.setMaxWidth(460);
-        card.setAlignment(Pos.CENTER);
+        // Centered split container
+        HBox splitCard = new HBox(0);
+        splitCard.setMaxWidth(920);
+        splitCard.setMaxHeight(560);
+        splitCard.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-width: 1; " +
+                "-fx-border-radius: 14; -fx-background-radius: 14; " +
+                "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 24, 0, 0, 8);");
 
-        // Header branding
-        Label logoLabel = new Label("✈  AeroReserve");
-        logoLabel.getStyleClass().add("login-title");
+        VBox brandPanel = createBrandPanel();
+        brandPanel.setPrefWidth(400);
+        brandPanel.setMinWidth(370);
 
-        Label subtitleLabel = new Label("Advanced Flight Reservation Management System");
-        subtitleLabel.getStyleClass().add("login-tagline");
+        VBox formPanel = createFormPanel();
+        HBox.setHgrow(formPanel, Priority.ALWAYS);
 
-        // Tab switcher (Login vs Create Account)
+        splitCard.getChildren().addAll(brandPanel, formPanel);
+        root.getChildren().add(splitCard);
+    }
+
+    private VBox createBrandPanel() {
+        VBox panel = new VBox(24);
+        panel.getStyleClass().add("login-brand-panel");
+        panel.setStyle("-fx-background-color: #0F172A; -fx-background-radius: 13 0 0 13; -fx-padding: 40 36 36 36;");
+        panel.setAlignment(Pos.TOP_LEFT);
+
+        // Brand mark
+        HBox brandRow = new HBox(10);
+        brandRow.setAlignment(Pos.CENTER_LEFT);
+        StackPane mark = new StackPane(Icons.create(Icons.PLANE_RIGHT, 17, "#FFFFFF"));
+        mark.setMinSize(32, 32);
+        mark.setMaxSize(32, 32);
+        mark.setStyle("-fx-background-color: #EA580C; -fx-background-radius: 8;");
+        Label brandName = new Label("AeroReserve");
+        brandName.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 19; -fx-font-weight: bold;");
+        brandRow.getChildren().addAll(mark, brandName);
+
+        // Editorial headline
+        VBox copyBox = new VBox(10);
+        Label headline = new Label("Domestic air travel,\nwithout the clutter.");
+        headline.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 26; -fx-font-weight: bold;");
+        headline.setWrapText(true);
+
+        Label desc = new Label("Search direct routes across six Indian hubs, pick your exact seat on the cabin map, and receive your boarding pass immediately.");
+        desc.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 13;");
+        desc.setWrapText(true);
+        copyBox.getChildren().addAll(headline, desc);
+
+        // Geometric Flight Arc Graphic (Pure JavaFX Shapes)
+        VBox routeCard = createFlightArcGraphic();
+
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+
+        // Minimal footer stats
+        HBox statsRow = new HBox(24);
+        statsRow.getChildren().addAll(
+                createMiniMetric("6 Hubs", "HYD · BOM · DEL · BLR · MAA · CCU"),
+                createMiniMetric("180 Seats", "Live interactive cabin layout")
+        );
+
+        panel.getChildren().addAll(brandRow, copyBox, routeCard, spacer, statsRow);
+        return panel;
+    }
+
+    private VBox createFlightArcGraphic() {
+        VBox box = new VBox(8);
+        box.setStyle("-fx-background-color: #1E293B; -fx-border-color: #334155; -fx-border-width: 1; " +
+                "-fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16 18 14 18;");
+
+        Pane arcPane = new Pane();
+        arcPane.setPrefSize(290, 56);
+        arcPane.setMinHeight(56);
+
+        QuadCurve arc = new QuadCurve(18, 44, 145, -4, 272, 44);
+        arc.setFill(Color.TRANSPARENT);
+        arc.setStroke(Color.web("#EA580C"));
+        arc.setStrokeWidth(2);
+        arc.getStrokeDashArray().addAll(5.0, 5.0);
+
+        Circle c1 = new Circle(18, 44, 4.5, Color.web("#FFFFFF"));
+        Circle c2 = new Circle(272, 44, 4.5, Color.web("#EA580C"));
+
+        StackPane plane = Icons.create(Icons.PLANE_RIGHT, 15, "#FFFFFF");
+        plane.setLayoutX(137);
+        plane.setLayoutY(10);
+
+        arcPane.getChildren().addAll(arc, c1, c2, plane);
+
+        HBox labels = new HBox();
+        Label l1 = new Label("HYD  Hyderabad");
+        l1.setStyle("-fx-text-fill: #E2E8F0; -fx-font-size: 11; -fx-font-weight: bold;");
+        Region sp = new Region();
+        HBox.setHgrow(sp, Priority.ALWAYS);
+        Label l2 = new Label("DEL  New Delhi");
+        l2.setStyle("-fx-text-fill: #E2E8F0; -fx-font-size: 11; -fx-font-weight: bold;");
+        labels.getChildren().addAll(l1, sp, l2);
+
+        box.getChildren().addAll(arcPane, labels);
+        return box;
+    }
+
+    private VBox createMiniMetric(String title, String sub) {
+        VBox box = new VBox(2);
+        Label t = new Label(title);
+        t.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 13; -fx-font-weight: bold;");
+        Label s = new Label(sub);
+        s.setStyle("-fx-text-fill: #64748B; -fx-font-size: 10;");
+        box.getChildren().addAll(t, s);
+        return box;
+    }
+
+    private VBox createFormPanel() {
+        VBox panel = new VBox(18);
+        panel.getStyleClass().add("login-form-panel");
+        panel.setAlignment(Pos.CENTER_LEFT);
+
+        VBox head = new VBox(4);
+        Label title = new Label("Welcome back");
+        title.getStyleClass().add("login-title");
+        Label subtitle = new Label("Sign in to manage trips or create a traveller account.");
+        subtitle.getStyleClass().add("login-tagline");
+        head.getChildren().addAll(title, subtitle);
+
         HBox tabBar = createTabBar();
 
-        // Forms
         loginFormBox = createLoginForm();
         registerFormBox = createRegisterForm();
         registerFormBox.setVisible(false);
         registerFormBox.setManaged(false);
 
-        // Quick login helper buttons for examiner / viva demonstration
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+
         VBox demoBox = createDemoAccountsBox();
 
-        card.getChildren().addAll(logoLabel, subtitleLabel, tabBar, loginFormBox, registerFormBox, demoBox);
-        root.getChildren().add(card);
+        panel.getChildren().addAll(head, tabBar, loginFormBox, registerFormBox, spacer, demoBox);
+        return panel;
     }
 
-    /**
-     * Builds the top toggle tab buttons ("Log In" and "Create Account").
-     * 
-     * @return HBox containing styled tab buttons
-     */
     private HBox createTabBar() {
-        HBox tabBar = new HBox(8);
+        HBox tabBar = new HBox(4);
         tabBar.getStyleClass().add("tab-bar");
         tabBar.setAlignment(Pos.CENTER);
 
-        loginTabBtn = new Button("Log In");
+        loginTabBtn = new Button("Sign In");
         loginTabBtn.getStyleClass().addAll("tab-btn", "tab-btn-active");
         loginTabBtn.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(loginTabBtn, Priority.ALWAYS);
@@ -116,7 +207,6 @@ public class LoginScreen {
         registerTabBtn.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(registerTabBtn, Priority.ALWAYS);
 
-        // Tab click actions
         loginTabBtn.setOnAction(e -> switchTab(true));
         registerTabBtn.setOnAction(e -> switchTab(false));
 
@@ -124,31 +214,25 @@ public class LoginScreen {
         return tabBar;
     }
 
-    /**
-     * Switches between Login and Register views.
-     * 
-     * @param toLogin true to show login form, false to show register form
-     */
     private void switchTab(boolean toLogin) {
-        this.isLoginTab = toLogin;
-
-        // Clear previous error and success messages
         loginErrorLabel.setText("");
         regErrorLabel.setText("");
         regSuccessLabel.setText("");
 
         if (toLogin) {
-            loginTabBtn.getStyleClass().add("tab-btn-active");
+            if (!loginTabBtn.getStyleClass().contains("tab-btn-active")) {
+                loginTabBtn.getStyleClass().add("tab-btn-active");
+            }
             registerTabBtn.getStyleClass().remove("tab-btn-active");
-
             loginFormBox.setVisible(true);
             loginFormBox.setManaged(true);
             registerFormBox.setVisible(false);
             registerFormBox.setManaged(false);
         } else {
-            registerTabBtn.getStyleClass().add("tab-btn-active");
+            if (!registerTabBtn.getStyleClass().contains("tab-btn-active")) {
+                registerTabBtn.getStyleClass().add("tab-btn-active");
+            }
             loginTabBtn.getStyleClass().remove("tab-btn-active");
-
             registerFormBox.setVisible(true);
             registerFormBox.setManaged(true);
             loginFormBox.setVisible(false);
@@ -156,37 +240,29 @@ public class LoginScreen {
         }
     }
 
-    /**
-     * Creates the form fields and submit button for Login.
-     * 
-     * @return VBox holding the login form
-     */
     private VBox createLoginForm() {
         VBox box = new VBox(12);
         box.setAlignment(Pos.CENTER_LEFT);
 
-        Label emailLabel = new Label("Email Address");
+        Label emailLabel = new Label("Email");
         emailLabel.getStyleClass().add("field-label");
         loginEmailField = new TextField();
-        loginEmailField.setPromptText("e.g. demo@example.com");
+        loginEmailField.setPromptText("you@example.com");
         loginEmailField.getStyleClass().add("text-input-custom");
 
         Label passLabel = new Label("Password");
         passLabel.getStyleClass().add("field-label");
         loginPasswordField = new PasswordField();
-        loginPasswordField.setPromptText("Enter your password");
+        loginPasswordField.setPromptText("Enter password");
         loginPasswordField.getStyleClass().add("text-input-custom");
-
-        // Submit on pressing ENTER in password field
         loginPasswordField.setOnAction(e -> handleLogin());
 
-        // Inline error message label
         loginErrorLabel = new Label();
         loginErrorLabel.getStyleClass().add("label-error");
         loginErrorLabel.setWrapText(true);
 
         Button submitBtn = new Button("Sign In");
-        submitBtn.getStyleClass().add("btn-primary");
+        submitBtn.getStyleClass().add("btn-accent");
         submitBtn.setMaxWidth(Double.MAX_VALUE);
         submitBtn.setOnAction(e -> handleLogin());
 
@@ -194,13 +270,8 @@ public class LoginScreen {
         return box;
     }
 
-    /**
-     * Creates the form fields and submit button for Registration.
-     * 
-     * @return VBox holding the registration form
-     */
     private VBox createRegisterForm() {
-        VBox box = new VBox(12);
+        VBox box = new VBox(10);
         box.setAlignment(Pos.CENTER_LEFT);
 
         Label nameLabel = new Label("Full Name");
@@ -209,21 +280,19 @@ public class LoginScreen {
         regNameField.setPromptText("e.g. Rahul Sharma");
         regNameField.getStyleClass().add("text-input-custom");
 
-        Label emailLabel = new Label("Email Address");
+        Label emailLabel = new Label("Email");
         emailLabel.getStyleClass().add("field-label");
         regEmailField = new TextField();
-        regEmailField.setPromptText("e.g. rahul@example.com");
+        regEmailField.setPromptText("rahul@example.com");
         regEmailField.getStyleClass().add("text-input-custom");
 
-        Label passLabel = new Label("Create Password");
+        Label passLabel = new Label("Password");
         passLabel.getStyleClass().add("field-label");
         regPasswordField = new PasswordField();
         regPasswordField.setPromptText("Minimum 6 characters");
         regPasswordField.getStyleClass().add("text-input-custom");
-
         regPasswordField.setOnAction(e -> handleRegister());
 
-        // Inline feedback labels
         regErrorLabel = new Label();
         regErrorLabel.getStyleClass().add("label-error");
         regErrorLabel.setWrapText(true);
@@ -232,8 +301,8 @@ public class LoginScreen {
         regSuccessLabel.getStyleClass().add("label-success");
         regSuccessLabel.setWrapText(true);
 
-        Button submitBtn = new Button("Create Customer Account");
-        submitBtn.getStyleClass().add("btn-accent");
+        Button submitBtn = new Button("Create Account");
+        submitBtn.getStyleClass().add("btn-primary");
         submitBtn.setMaxWidth(Double.MAX_VALUE);
         submitBtn.setOnAction(e -> handleRegister());
 
@@ -247,23 +316,18 @@ public class LoginScreen {
         return box;
     }
 
-    /**
-     * Provides quick-fill buttons for demo credentials.
-     * Essential for fast, error-free viva demos.
-     */
     private VBox createDemoAccountsBox() {
         VBox box = new VBox(8);
-        box.setPadding(new Insets(12, 0, 0, 0));
-        box.setAlignment(Pos.CENTER);
 
-        Label hintLabel = new Label("Quick Demo Logins (Click to autofill):");
-        hintLabel.getStyleClass().add("text-muted");
+        Separator sep = new Separator();
+        HBox row = new HBox(10);
+        row.setAlignment(Pos.CENTER_LEFT);
 
-        HBox buttonsBox = new HBox(10);
-        buttonsBox.setAlignment(Pos.CENTER);
+        Label hintLabel = new Label("Demo accounts:");
+        hintLabel.setStyle("-fx-font-size: 12; -fx-text-fill: #64748B;");
 
-        Button fillCustomerBtn = new Button("Demo Customer");
-        fillCustomerBtn.getStyleClass().add("btn-outline");
+        Button fillCustomerBtn = new Button("Customer");
+        fillCustomerBtn.getStyleClass().add("btn-link");
         fillCustomerBtn.setOnAction(e -> {
             switchTab(true);
             loginEmailField.setText("demo@example.com");
@@ -271,8 +335,11 @@ public class LoginScreen {
             loginErrorLabel.setText("");
         });
 
-        Button fillAdminBtn = new Button("Demo Admin");
-        fillAdminBtn.getStyleClass().add("btn-outline");
+        Label dot = new Label("·");
+        dot.setStyle("-fx-text-fill: #CBD5E1;");
+
+        Button fillAdminBtn = new Button("Administrator");
+        fillAdminBtn.getStyleClass().add("btn-link");
         fillAdminBtn.setOnAction(e -> {
             switchTab(true);
             loginEmailField.setText("admin@aeroreserve.com");
@@ -280,38 +347,26 @@ public class LoginScreen {
             loginErrorLabel.setText("");
         });
 
-        buttonsBox.getChildren().addAll(fillCustomerBtn, fillAdminBtn);
-        box.getChildren().addAll(hintLabel, buttonsBox);
+        row.getChildren().addAll(hintLabel, fillCustomerBtn, dot, fillAdminBtn);
+        box.getChildren().addAll(sep, row);
         return box;
     }
 
-    /**
-     * Handles the login action:
-     * Validates input, queries AuthService, and on success moves to the dashboard.
-     */
     private void handleLogin() {
         loginErrorLabel.setText("");
-
         String email = loginEmailField.getText();
         String pass = loginPasswordField.getText();
 
         try {
-            // AuthService checks credentials and returns User (Customer or Admin)
             User user = AeroReserveApp.authService.login(email, pass);
-            // Transition to dashboard
             AeroReserveApp.onLoginSuccess(user);
         } catch (InvalidInputException ex) {
-            // Display inline error message without popups
             loginErrorLabel.setText(ex.getMessage());
         } catch (Exception ex) {
             loginErrorLabel.setText("Login failed: " + ex.getMessage());
         }
     }
 
-    /**
-     * Handles the registration action:
-     * Validates input, calls AuthService.register, and gives inline feedback.
-     */
     private void handleRegister() {
         regErrorLabel.setText("");
         regSuccessLabel.setText("");
@@ -321,27 +376,17 @@ public class LoginScreen {
         String pass = regPasswordField.getText();
 
         try {
-            // Register Customer account (saves to data/users.csv automatically)
             User newUser = AeroReserveApp.authService.register(name, email, pass);
-            regSuccessLabel.setText("Account created! Logging you in...");
-
-            // Switch to dashboard directly
+            regSuccessLabel.setText("Account created. Signing in...");
             AeroReserveApp.onLoginSuccess(newUser);
         } catch (InvalidInputException | UserAlreadyExistsException ex) {
-            // Catch custom exception and display clean inline error
             regErrorLabel.setText(ex.getMessage());
         } catch (Exception ex) {
             regErrorLabel.setText("Registration error: " + ex.getMessage());
         }
     }
 
-    /**
-     * Returns the root JavaFX node for display.
-     * 
-     * @return Parent root
-     */
     public Parent getView() {
         return root;
     }
 }
-

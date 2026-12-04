@@ -9,10 +9,12 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
@@ -20,29 +22,19 @@ import java.util.ArrayList;
 
 /**
  * SearchScreen allows passengers to search for domestic flights.
- * 
- * Key Features:
- *  - Deep indigo coloured hero banner with title.
- *  - Large search card with Origin (From), Destination (To), Swap button,
- *    Departure Date picker, and an interactive Passenger counter.
- *  - Inline error feedback (no alert popups).
- *  - One-click route shortcuts for fast viva demonstration.
  */
 public class SearchScreen {
 
-    private VBox root;
+    private ScrollPane scrollPane;
 
-    // Search input controls
     private ComboBox<String> fromCombo;
     private ComboBox<String> toCombo;
     private DatePicker datePicker;
     private Label passengerCountLabel;
     private Label errorLabel;
 
-    // Passenger counter state (default 1 passenger)
     private int passengers = 1;
 
-    // Available domestic airport options
     private final String[] CITIES = {
         "HYD - Hyderabad",
         "BOM - Mumbai",
@@ -52,9 +44,6 @@ public class SearchScreen {
         "CCU - Kolkata"
     };
 
-    /**
-     * Constructor builds the search interface.
-     */
     public SearchScreen() {
         if (AeroReserveApp.headerBar != null) {
             AeroReserveApp.headerBar.setActiveTab("SEARCH");
@@ -62,176 +51,190 @@ public class SearchScreen {
         createUI();
     }
 
-    /**
-     * Assembles the banner and the search card.
-     */
     private void createUI() {
-        root = new VBox(0);
+        VBox root = new VBox(0);
         root.setAlignment(Pos.TOP_CENTER);
 
-        // ── 1. Coloured Banner ───────────────────────────────────────────────
+        // 1. Dark Slate Header Band
         VBox banner = new VBox(8);
         banner.getStyleClass().add("search-banner");
         banner.setAlignment(Pos.CENTER);
 
-        Label bannerTitle = new Label("Search and Book Domestic Flights");
+        Label bannerTitle = new Label("Where are you flying next?");
         bannerTitle.getStyleClass().add("search-banner-title");
 
-        Label bannerSubtitle = new Label("Real-time seat availability across major Indian routes");
+        Label bannerSubtitle = new Label("Compare direct domestic fares, choose seats on the aircraft map, and download your boarding pass.");
         bannerSubtitle.getStyleClass().add("search-banner-subtitle");
 
         banner.getChildren().addAll(bannerTitle, bannerSubtitle);
 
-        // ── 2. Search Card Container ─────────────────────────────────────────
-        VBox searchCardWrapper = new VBox(20);
-        searchCardWrapper.setAlignment(Pos.CENTER);
-        searchCardWrapper.setPadding(new Insets(-36, 40, 40, 40)); // Negative margin to overlap banner slightly
+        // 2. Elevated Search Card overlapping the header band
+        VBox contentWrapper = new VBox(28);
+        contentWrapper.setAlignment(Pos.TOP_CENTER);
+        contentWrapper.setPadding(new Insets(-42, 40, 48, 40));
 
-        VBox searchCard = new VBox(24);
+        VBox searchCard = new VBox(18);
         searchCard.getStyleClass().add("search-card");
-        searchCard.setMaxWidth(1000);
+        searchCard.setMaxWidth(1040);
 
-        // Card Title & Trip Type Header
-        HBox cardHeader = new HBox(20);
+        // Trip type header row
+        HBox cardHeader = new HBox(16);
         cardHeader.setAlignment(Pos.CENTER_LEFT);
 
-        Label cardTitle = new Label("Book Domestic Flights");
-        cardTitle.getStyleClass().add("card-title");
-
-        HBox tripTypeRow = new HBox(14);
-        tripTypeRow.setAlignment(Pos.CENTER_LEFT);
         RadioButton oneWayRadio = new RadioButton("One Way");
         oneWayRadio.setSelected(true);
         RadioButton roundTripRadio = new RadioButton("Round Trip");
         roundTripRadio.setDisable(true);
         Tooltip.install(roundTripRadio, new Tooltip("Domestic one-way routes currently enabled"));
-        tripTypeRow.getChildren().addAll(oneWayRadio, roundTripRadio);
 
-        cardHeader.getChildren().addAll(cardTitle, tripTypeRow);
+        Region headerSpacer = new Region();
+        HBox.setHgrow(headerSpacer, Priority.ALWAYS);
 
-        // Input Fields Row (From, Swap, To, Date, Passengers)
-        HBox inputsRow = createInputsRow();
+        Label routeNote = new Label("All prices include taxes & fees");
+        routeNote.setStyle("-fx-font-size: 12; -fx-text-fill: #64748B;");
 
-        // Action Row with validation error and search button
+        cardHeader.getChildren().addAll(oneWayRadio, roundTripRadio, headerSpacer, routeNote);
+
+        // Unified single-strip search bar (no nested double boxes)
+        HBox unifiedBar = createUnifiedSearchBar();
+
+        // Bottom row: validation error + popular routes + search CTA
         HBox actionRow = createActionRow();
 
-        // Viva demo shortcuts row
-        VBox shortcutsBox = createShortcutsBox();
+        searchCard.getChildren().addAll(cardHeader, unifiedBar, actionRow);
 
-        searchCard.getChildren().addAll(cardHeader, inputsRow, actionRow, shortcutsBox);
-        searchCardWrapper.getChildren().add(searchCard);
+        // 3. Popular Routes + Value Strip below card
+        VBox popularSection = createPopularRoutesSection();
+        popularSection.setMaxWidth(1040);
 
-        root.getChildren().addAll(banner, searchCardWrapper);
+        HBox highlightsRow = createHighlightsStrip();
+        highlightsRow.setMaxWidth(1040);
+
+        contentWrapper.getChildren().addAll(searchCard, popularSection, highlightsRow);
+        root.getChildren().addAll(banner, contentWrapper);
+
+        scrollPane = new ScrollPane(root);
+        scrollPane.setFitToWidth(true);
+        scrollPane.getStyleClass().add("scroll-transparent");
     }
 
-    /**
-     * Builds the horizontal row containing From, Swap Button, To, DatePicker, and Passenger Counter.
-     * 
-     * @return HBox holding all search inputs
-     */
-    private HBox createInputsRow() {
-        HBox row = new HBox(12);
-        row.setAlignment(Pos.CENTER);
+    private HBox createUnifiedSearchBar() {
+        HBox bar = new HBox(0);
+        bar.getStyleClass().add("search-bar-unified");
+        bar.setAlignment(Pos.CENTER_LEFT);
 
-        // ── FROM Box ──
-        VBox fromBox = new VBox(4);
-        fromBox.getStyleClass().add("city-input-box");
+        // FROM cell
+        VBox fromBox = new VBox(3);
+        fromBox.getStyleClass().add("search-cell");
         Label fromTitle = new Label("FROM");
-        fromTitle.getStyleClass().add("city-label-small");
+        fromTitle.getStyleClass().add("micro-label");
         fromCombo = new ComboBox<>();
         fromCombo.getItems().addAll(CITIES);
-        fromCombo.setValue(CITIES[0]); // Default: HYD
-        fromCombo.getStyleClass().add("combo-custom");
+        fromCombo.setValue(CITIES[0]);
+        fromCombo.getStyleClass().add("search-combo-seamless");
+        fromCombo.setMaxWidth(Double.MAX_VALUE);
         fromBox.getChildren().addAll(fromTitle, fromCombo);
         HBox.setHgrow(fromBox, Priority.ALWAYS);
 
-        // ── SWAP Button ──
-        Button swapBtn = new Button("⇄");
-        swapBtn.getStyleClass().add("swap-btn");
-        swapBtn.setOnAction(e -> handleSwap());
+        // Swap button centered on divider
+        StackPane swapZone = new StackPane();
+        swapZone.setPadding(new Insets(0, 4, 0, 4));
+        Region div1 = new Region();
+        div1.getStyleClass().add("search-cell-divider");
+        div1.setMaxHeight(Double.MAX_VALUE);
 
-        // ── TO Box ──
-        VBox toBox = new VBox(4);
-        toBox.getStyleClass().add("city-input-box");
+        Button swapBtn = new Button();
+        swapBtn.setGraphic(Icons.create(Icons.SWAP, 15, "#334155"));
+        swapBtn.getStyleClass().add("swap-btn");
+        swapBtn.setTooltip(new Tooltip("Swap origin & destination"));
+        swapBtn.setOnAction(e -> handleSwap());
+        swapBtn.setOnMouseEntered(e -> swapBtn.setGraphic(Icons.create(Icons.SWAP, 15, "#FFFFFF")));
+        swapBtn.setOnMouseExited(e -> swapBtn.setGraphic(Icons.create(Icons.SWAP, 15, "#334155")));
+        swapZone.getChildren().addAll(div1, swapBtn);
+
+        // TO cell
+        VBox toBox = new VBox(3);
+        toBox.getStyleClass().add("search-cell");
         Label toTitle = new Label("TO");
-        toTitle.getStyleClass().add("city-label-small");
+        toTitle.getStyleClass().add("micro-label");
         toCombo = new ComboBox<>();
         toCombo.getItems().addAll(CITIES);
-        toCombo.setValue(CITIES[1]); // Default: BOM
-        toCombo.getStyleClass().add("combo-custom");
+        toCombo.setValue(CITIES[1]);
+        toCombo.getStyleClass().add("search-combo-seamless");
+        toCombo.setMaxWidth(Double.MAX_VALUE);
         toBox.getChildren().addAll(toTitle, toCombo);
         HBox.setHgrow(toBox, Priority.ALWAYS);
 
-        // ── DATE Box ──
-        VBox dateBox = new VBox(4);
-        dateBox.getStyleClass().add("city-input-box");
-        Label dateTitle = new Label("DEPARTURE DATE");
-        dateTitle.getStyleClass().add("city-label-small");
-        datePicker = new DatePicker();
-        datePicker.getStyleClass().add("date-picker-custom");
-        // Default to sample data date (2025-12-15) so search yields immediate results
-        datePicker.setValue(LocalDate.of(2025, 12, 15));
+        Region div2 = new Region();
+        div2.getStyleClass().add("search-cell-divider");
+        div2.setMaxHeight(Double.MAX_VALUE);
+
+        // DATE cell
+        VBox dateBox = new VBox(3);
+        dateBox.getStyleClass().add("search-cell");
+        dateBox.setPrefWidth(205);
+        Label dateTitle = new Label("DEPARTURE");
+        dateTitle.getStyleClass().add("micro-label");
+        datePicker = new DatePicker(LocalDate.of(2025, 12, 15));
+        datePicker.getStyleClass().add("search-date-seamless");
+        datePicker.setMaxWidth(Double.MAX_VALUE);
         dateBox.getChildren().addAll(dateTitle, datePicker);
-        HBox.setHgrow(dateBox, Priority.ALWAYS);
 
-        // ── PASSENGER COUNTER Box ──
-        VBox passBox = new VBox(4);
-        passBox.getStyleClass().add("passenger-box");
-        Label passTitle = new Label("PASSENGERS");
-        passTitle.getStyleClass().add("city-label-small");
+        Region div3 = new Region();
+        div3.getStyleClass().add("search-cell-divider");
+        div3.setMaxHeight(Double.MAX_VALUE);
 
-        HBox counterBox = new HBox(8);
-        counterBox.setAlignment(Pos.CENTER);
+        // TRAVELLERS cell
+        VBox passBox = new VBox(5);
+        passBox.getStyleClass().add("search-cell");
+        passBox.setMinWidth(165);
+        Label passTitle = new Label("TRAVELLERS");
+        passTitle.getStyleClass().add("micro-label");
+
+        HBox counterBox = new HBox(10);
+        counterBox.setAlignment(Pos.CENTER_LEFT);
 
         Button minusBtn = new Button("-");
-        minusBtn.getStyleClass().add("btn-outline");
-        minusBtn.setPrefWidth(32);
-        minusBtn.setPrefHeight(32);
+        minusBtn.getStyleClass().add("stepper-btn");
         minusBtn.setOnAction(e -> {
             if (passengers > 1) {
                 passengers--;
-                passengerCountLabel.setText(String.valueOf(passengers));
+                updatePassengerLabel();
             }
         });
 
-        passengerCountLabel = new Label(String.valueOf(passengers));
-        passengerCountLabel.setStyle("-fx-font-size: 16; -fx-font-weight: bold; -fx-min-width: 24; -fx-alignment: center;");
+        passengerCountLabel = new Label("1 Adult");
+        passengerCountLabel.setStyle("-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #0F172A; -fx-min-width: 64; -fx-alignment: center;");
 
         Button plusBtn = new Button("+");
-        plusBtn.getStyleClass().add("btn-outline");
-        plusBtn.setPrefWidth(32);
-        plusBtn.setPrefHeight(32);
+        plusBtn.getStyleClass().add("stepper-btn");
         plusBtn.setOnAction(e -> {
-            if (passengers < 6) { // Maximum 6 passengers per booking
+            if (passengers < 6) {
                 passengers++;
-                passengerCountLabel.setText(String.valueOf(passengers));
+                updatePassengerLabel();
             }
         });
 
         counterBox.getChildren().addAll(minusBtn, passengerCountLabel, plusBtn);
         passBox.getChildren().addAll(passTitle, counterBox);
 
-        row.getChildren().addAll(fromBox, swapBtn, toBox, dateBox, passBox);
-        return row;
+        bar.getChildren().addAll(fromBox, swapZone, toBox, div2, dateBox, div3, passBox);
+        return bar;
     }
 
-    /**
-     * Swaps the selected Origin and Destination cities.
-     */
+    private void updatePassengerLabel() {
+        passengerCountLabel.setText(passengers + (passengers == 1 ? " Adult" : " Adults"));
+    }
+
     private void handleSwap() {
         String temp = fromCombo.getValue();
         fromCombo.setValue(toCombo.getValue());
         toCombo.setValue(temp);
     }
 
-    /**
-     * Assembles the bottom action row with error label and the Search button.
-     * 
-     * @return HBox containing actions
-     */
     private HBox createActionRow() {
         HBox row = new HBox(16);
-        row.setAlignment(Pos.CENTER_RIGHT);
+        row.setAlignment(Pos.CENTER_LEFT);
 
         errorLabel = new Label();
         errorLabel.getStyleClass().add("label-error");
@@ -241,44 +244,39 @@ public class SearchScreen {
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         Button searchBtn = new Button("Search Flights");
+        searchBtn.setGraphic(Icons.create(Icons.SEARCH, 15, "#FFFFFF"));
+        searchBtn.setGraphicTextGap(8);
         searchBtn.getStyleClass().add("btn-accent");
-        searchBtn.setMinWidth(180);
+        searchBtn.setMinWidth(175);
         searchBtn.setOnAction(e -> handleSearch());
 
         row.getChildren().addAll(errorLabel, spacer, searchBtn);
         return row;
     }
 
-    /**
-     * Provides quick-click route buttons for fast viva examination.
-     */
-    private VBox createShortcutsBox() {
-        VBox box = new VBox(8);
-        box.setPadding(new Insets(12, 0, 0, 0));
+    private VBox createPopularRoutesSection() {
+        VBox box = new VBox(10);
 
-        Label hintLabel = new Label("Quick Sample Routes (Date: 2025-12-15):");
-        hintLabel.getStyleClass().add("text-muted");
+        Label heading = new Label("Popular routes on 15 Dec 2025");
+        heading.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #334155;");
 
-        HBox pillsBox = new HBox(8);
+        HBox pillsBox = new HBox(10);
         pillsBox.getChildren().addAll(
             createRoutePill("HYD → BOM", 0, 1),
             createRoutePill("BOM → DEL", 1, 2),
             createRoutePill("DEL → BLR", 2, 3),
             createRoutePill("BLR → MAA", 3, 4),
-            createRoutePill("MAA → CCU", 4, 5)
+            createRoutePill("MAA → CCU", 4, 5),
+            createRoutePill("HYD → DEL", 0, 2)
         );
 
-        box.getChildren().addAll(hintLabel, pillsBox);
+        box.getChildren().addAll(heading, pillsBox);
         return box;
     }
 
-    /**
-     * Helper to create a clickable shortcut button for a route.
-     */
     private Button createRoutePill(String label, int fromIndex, int toIndex) {
         Button btn = new Button(label);
-        btn.getStyleClass().add("btn-outline");
-        btn.setStyle("-fx-font-size: 11; -fx-padding: 4 10;");
+        btn.getStyleClass().add("route-chip");
         btn.setOnAction(e -> {
             fromCombo.setValue(CITIES[fromIndex]);
             toCombo.setValue(CITIES[toIndex]);
@@ -288,54 +286,76 @@ public class SearchScreen {
         return btn;
     }
 
-    /**
-     * Extracts 3-letter IATA code from the combo value (e.g. "HYD - Hyderabad" -> "HYD").
-     */
+    private HBox createHighlightsStrip() {
+        HBox row = new HBox(18);
+        row.setAlignment(Pos.CENTER);
+
+        row.getChildren().addAll(
+            createHighlightCard(Icons.SEAT, "Live 180-Seat Cabin Map",
+                "Pick window, aisle, or rows 1–3 extra-legroom seats with instant availability."),
+            createHighlightCard(Icons.TICKET, "Instant Boarding Pass & E-Ticket",
+                "Receive a scannable boarding pass and archived text ticket right at checkout."),
+            createHighlightCard(Icons.CHECK_CIRCLE, "Instant Seat Release",
+                "Cancel any reservation from My Bookings and release seats back immediately.")
+        );
+        return row;
+    }
+
+    private VBox createHighlightCard(String iconPath, String title, String desc) {
+        VBox card = new VBox(8);
+        card.getStyleClass().add("card-sm");
+        card.setPadding(new Insets(18, 20, 18, 20));
+        HBox.setHgrow(card, Priority.ALWAYS);
+        card.setPrefWidth(300);
+
+        StackPane iconBadge = new StackPane(Icons.create(iconPath, 18, "#0F172A"));
+        iconBadge.setMinSize(34, 34);
+        iconBadge.setMaxSize(34, 34);
+        iconBadge.setStyle("-fx-background-color: #F1F5F9; -fx-background-radius: 8;");
+
+        Label titleLbl = new Label(title);
+        titleLbl.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
+
+        Label descLbl = new Label(desc);
+        descLbl.setStyle("-fx-font-size: 12; -fx-text-fill: #64748B;");
+        descLbl.setWrapText(true);
+
+        card.getChildren().addAll(iconBadge, titleLbl, descLbl);
+        return card;
+    }
+
     private String extractCityCode(String comboValue) {
         if (comboValue == null || comboValue.length() < 3) return "";
         return comboValue.substring(0, 3).trim();
     }
 
-    /**
-     * Validates user inputs, queries FlightService, and transitions to the ResultsScreen.
-     */
     private void handleSearch() {
         errorLabel.setText("");
 
         String fromCode = extractCityCode(fromCombo.getValue());
         String toCode = extractCityCode(toCombo.getValue());
 
-        // Validate origin and destination are different
         if (fromCode.equalsIgnoreCase(toCode)) {
-            errorLabel.setText("Origin and Destination cannot be the same airport.");
+            errorLabel.setText("Origin and destination airports cannot be the same.");
             return;
         }
 
-        // Validate date
         LocalDate selectedDate = datePicker.getValue();
         if (selectedDate == null) {
             errorLabel.setText("Please select a departure date.");
             return;
         }
 
-        String dateStr = selectedDate.toString(); // YYYY-MM-DD
-
-        // Query FlightService using ArrayList
+        String dateStr = selectedDate.toString();
         ArrayList<Flight> results = AeroReserveApp.flightService.searchFlights(fromCode, toCode, dateStr);
 
-        // Save passenger count to shared state
         AeroReserveApp.passengerCount = passengers;
 
-        // Transition to ResultsScreen
         ResultsScreen resultsScreen = new ResultsScreen(fromCode, toCode, dateStr, passengers, results);
         AeroReserveApp.showScreen(resultsScreen.getView());
     }
 
-    /**
-     * Returns the root node of this screen.
-     */
     public Parent getView() {
-        return root;
+        return scrollPane;
     }
 }
-
