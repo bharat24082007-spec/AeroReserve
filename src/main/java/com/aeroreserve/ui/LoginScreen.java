@@ -51,21 +51,20 @@ public class LoginScreen {
         root = new StackPane();
         root.setStyle("-fx-background-color: #F6F7F9;");
 
-        // Full-bleed proportional split layout (42% brand / 58% auth)
+        // Full-bleed balanced split layout (48% brand / 52% auth)
         HBox splitLayout = new HBox(0);
         splitLayout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
 
         VBox brandPanel = createBrandPanel();
-        brandPanel.setMinWidth(400);
-        brandPanel.setMaxWidth(720);
-        brandPanel.prefWidthProperty().bind(root.widthProperty().multiply(0.42));
+        brandPanel.setMinWidth(420);
+        brandPanel.prefWidthProperty().bind(root.widthProperty().multiply(0.48));
 
         VBox formPanel = createFormPanel();
-        formPanel.setMaxWidth(460);
-        formPanel.setPrefWidth(460);
-        formPanel.setMaxHeight(540);
+        formPanel.setMaxWidth(480);
+        formPanel.setPrefWidth(480);
+        formPanel.setMaxHeight(560);
         formPanel.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-width: 1; " +
-                "-fx-border-radius: 14; -fx-background-radius: 14; -fx-padding: 38 42 36 42; " +
+                "-fx-border-radius: 14; -fx-background-radius: 14; -fx-padding: 42 46 38 46; " +
                 "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.06), 20, 0, 0, 6);");
 
         StackPane rightArea = new StackPane(formPanel);
@@ -79,54 +78,89 @@ public class LoginScreen {
     }
 
     private VBox createBrandPanel() {
-        VBox panel = new VBox(28);
+        VBox panel = new VBox(0);
         panel.getStyleClass().add("login-brand-panel");
-        panel.setStyle("-fx-background-color: #0F172A; -fx-padding: 56 56 48 56;");
-        panel.setAlignment(Pos.CENTER_LEFT);
+        panel.setStyle("-fx-background-color: #0F172A; -fx-padding: 52 56 48 56;");
+        panel.setAlignment(Pos.CENTER);
 
-        VBox inner = new VBox(28);
-        inner.setMaxWidth(440);
-        inner.setAlignment(Pos.TOP_LEFT);
+        VBox inner = new VBox(26);
+        inner.setMaxWidth(500);
+        inner.setAlignment(Pos.CENTER_LEFT);
         VBox.setVgrow(inner, Priority.ALWAYS);
 
         // Brand mark
-        HBox brandRow = new HBox(10);
+        HBox brandRow = new HBox(12);
         brandRow.setAlignment(Pos.CENTER_LEFT);
-        StackPane mark = new StackPane(Icons.create(Icons.PLANE_RIGHT, 17, "#FFFFFF"));
-        mark.setMinSize(32, 32);
-        mark.setMaxSize(32, 32);
-        mark.setStyle("-fx-background-color: #EA580C; -fx-background-radius: 8;");
+        StackPane mark = new StackPane(Icons.create(Icons.PLANE_RIGHT, 18, "#FFFFFF"));
+        mark.setMinSize(36, 36);
+        mark.setMaxSize(36, 36);
+        mark.setStyle("-fx-background-color: #EA580C; -fx-background-radius: 9;");
         Label brandName = new Label("AeroReserve");
-        brandName.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 19; -fx-font-weight: bold;");
+        brandName.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 21; -fx-font-weight: bold;");
         brandRow.getChildren().addAll(mark, brandName);
 
         // Editorial headline
         VBox copyBox = new VBox(10);
         Label headline = new Label("Domestic air travel,\nwithout the clutter.");
-        headline.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 26; -fx-font-weight: bold;");
+        headline.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 32; -fx-font-weight: bold;");
         headline.setWrapText(true);
 
         Label desc = new Label("Search direct routes across six Indian hubs, pick your exact seat on the cabin map, and receive your boarding pass immediately.");
-        desc.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 13;");
+        desc.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 14;");
         desc.setWrapText(true);
         copyBox.getChildren().addAll(headline, desc);
 
         // Geometric Flight Arc Graphic (Pure JavaFX Shapes)
         VBox routeCard = createFlightArcGraphic();
 
+        // Key capabilities filling the mid-section cleanly
+        VBox featuresBox = new VBox(14);
+        featuresBox.getChildren().addAll(
+                createFeatureRow(Icons.SEAT, "180-Seat Interactive Cabin Map",
+                        "Choose window, aisle, or rows 1–3 extra-legroom seats with live availability."),
+                createFeatureRow(Icons.TICKET, "Instant Boarding Pass & E-Ticket",
+                        "Get a scannable pass and saved text e-ticket immediately at checkout."),
+                createFeatureRow(Icons.CHECK_CIRCLE, "Real-Time Seat Inventory",
+                        "Cancelling a booking releases your seats back to the flight instantly.")
+        );
+
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
 
-        // Minimal footer stats
-        HBox statsRow = new HBox(24);
+        // Bottom metrics strip
+        HBox statsRow = new HBox(32);
+        statsRow.setStyle("-fx-border-color: #1E293B transparent transparent transparent; -fx-border-width: 1 0 0 0; -fx-padding: 18 0 0 0;");
         statsRow.getChildren().addAll(
                 createMiniMetric("6 Hubs", "HYD · BOM · DEL · BLR · MAA · CCU"),
-                createMiniMetric("180 Seats", "Live interactive cabin layout")
+                createMiniMetric("5 Carriers", "IndiGo · Air India · Vistara · SpiceJet"),
+                createMiniMetric("180 Seats", "30-row A320 cabin layout")
         );
 
-        inner.getChildren().addAll(brandRow, copyBox, routeCard, spacer, statsRow);
+        inner.getChildren().addAll(brandRow, copyBox, routeCard, featuresBox, spacer, statsRow);
         panel.getChildren().add(inner);
         return panel;
+    }
+
+    private HBox createFeatureRow(String iconPath, String title, String subtitle) {
+        HBox row = new HBox(14);
+        row.setAlignment(Pos.CENTER_LEFT);
+
+        StackPane iconBox = new StackPane(Icons.create(iconPath, 16, "#FB923C"));
+        iconBox.setMinSize(36, 36);
+        iconBox.setMaxSize(36, 36);
+        iconBox.setStyle("-fx-background-color: #1E293B; -fx-border-color: #334155; -fx-border-width: 1; " +
+                "-fx-border-radius: 8; -fx-background-radius: 8;");
+
+        VBox text = new VBox(2);
+        Label t = new Label(title);
+        t.setStyle("-fx-text-fill: #F8FAFC; -fx-font-size: 13; -fx-font-weight: bold;");
+        Label s = new Label(subtitle);
+        s.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 12;");
+        s.setWrapText(true);
+        text.getChildren().addAll(t, s);
+
+        row.getChildren().addAll(iconBox, text);
+        return row;
     }
 
     private VBox createFlightArcGraphic() {
