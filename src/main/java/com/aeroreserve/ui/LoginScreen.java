@@ -60,12 +60,12 @@ public class LoginScreen {
         brandPanel.prefWidthProperty().bind(root.widthProperty().multiply(0.48));
 
         VBox formPanel = createFormPanel();
-        formPanel.setMaxWidth(480);
-        formPanel.setPrefWidth(480);
-        formPanel.setMaxHeight(560);
+        formPanel.setMaxWidth(580);
+        formPanel.setPrefWidth(560);
+        formPanel.setMaxHeight(620);
         formPanel.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-width: 1; " +
-                "-fx-border-radius: 14; -fx-background-radius: 14; -fx-padding: 42 46 38 46; " +
-                "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.06), 20, 0, 0, 6);");
+                "-fx-border-radius: 16; -fx-background-radius: 16; -fx-padding: 48 52 44 52; " +
+                "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.06), 22, 0, 0, 6);");
 
         StackPane rightArea = new StackPane(formPanel);
         rightArea.setStyle("-fx-background-color: #F6F7F9;");
@@ -83,30 +83,30 @@ public class LoginScreen {
         panel.setStyle("-fx-background-color: #0F172A; -fx-padding: 52 56 48 56;");
         panel.setAlignment(Pos.CENTER);
 
-        VBox inner = new VBox(26);
-        inner.setMaxWidth(500);
+        VBox inner = new VBox(30);
+        inner.setMaxWidth(600);
         inner.setAlignment(Pos.CENTER_LEFT);
         VBox.setVgrow(inner, Priority.ALWAYS);
 
         // Brand mark
         HBox brandRow = new HBox(12);
         brandRow.setAlignment(Pos.CENTER_LEFT);
-        StackPane mark = new StackPane(Icons.create(Icons.PLANE_RIGHT, 18, "#FFFFFF"));
-        mark.setMinSize(36, 36);
-        mark.setMaxSize(36, 36);
-        mark.setStyle("-fx-background-color: #EA580C; -fx-background-radius: 9;");
+        StackPane mark = new StackPane(Icons.create(Icons.PLANE_RIGHT, 20, "#FFFFFF"));
+        mark.setMinSize(40, 40);
+        mark.setMaxSize(40, 40);
+        mark.setStyle("-fx-background-color: #EA580C; -fx-background-radius: 10;");
         Label brandName = new Label("AeroReserve");
-        brandName.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 21; -fx-font-weight: bold;");
+        brandName.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 24; -fx-font-weight: bold;");
         brandRow.getChildren().addAll(mark, brandName);
 
         // Editorial headline
-        VBox copyBox = new VBox(10);
+        VBox copyBox = new VBox(12);
         Label headline = new Label("Domestic air travel,\nwithout the clutter.");
-        headline.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 32; -fx-font-weight: bold;");
+        headline.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 36; -fx-font-weight: bold;");
         headline.setWrapText(true);
 
         Label desc = new Label("Search direct routes across six Indian hubs, pick your exact seat on the cabin map, and receive your boarding pass immediately.");
-        desc.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 14;");
+        desc.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 15;");
         desc.setWrapText(true);
         copyBox.getChildren().addAll(headline, desc);
 
@@ -114,7 +114,7 @@ public class LoginScreen {
         VBox routeCard = createFlightArcGraphic();
 
         // Key capabilities filling the mid-section cleanly
-        VBox featuresBox = new VBox(14);
+        VBox featuresBox = new VBox(18);
         featuresBox.getChildren().addAll(
                 createFeatureRow(Icons.SEAT, "180-Seat Interactive Cabin Map",
                         "Choose window, aisle, or rows 1–3 extra-legroom seats with live availability."),
@@ -164,36 +164,40 @@ public class LoginScreen {
     }
 
     private VBox createFlightArcGraphic() {
-        VBox box = new VBox(8);
+        VBox box = new VBox(10);
         box.setStyle("-fx-background-color: #1E293B; -fx-border-color: #334155; -fx-border-width: 1; " +
-                "-fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16 18 14 18;");
+                "-fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 20 24 18 24;");
 
         Pane arcPane = new Pane();
-        arcPane.setPrefSize(290, 56);
-        arcPane.setMinHeight(56);
+        arcPane.setPrefHeight(64);
+        arcPane.setMinHeight(64);
+        arcPane.setMaxWidth(Double.MAX_VALUE);
 
-        QuadCurve arc = new QuadCurve(18, 44, 145, -4, 272, 44);
+        QuadCurve arc = new QuadCurve(18, 48, 220, -6, 420, 48);
         arc.setFill(Color.TRANSPARENT);
         arc.setStroke(Color.web("#EA580C"));
-        arc.setStrokeWidth(2);
-        arc.getStrokeDashArray().addAll(5.0, 5.0);
+        arc.setStrokeWidth(2.2);
+        arc.getStrokeDashArray().addAll(6.0, 6.0);
+        arc.controlXProperty().bind(arcPane.widthProperty().multiply(0.5));
+        arc.endXProperty().bind(arcPane.widthProperty().subtract(18));
 
-        Circle c1 = new Circle(18, 44, 4.5, Color.web("#FFFFFF"));
-        Circle c2 = new Circle(272, 44, 4.5, Color.web("#EA580C"));
+        Circle c1 = new Circle(18, 48, 5, Color.web("#FFFFFF"));
+        Circle c2 = new Circle(420, 48, 5, Color.web("#EA580C"));
+        c2.centerXProperty().bind(arcPane.widthProperty().subtract(18));
 
-        StackPane plane = Icons.create(Icons.PLANE_RIGHT, 15, "#FFFFFF");
-        plane.setLayoutX(137);
+        StackPane plane = Icons.create(Icons.PLANE_RIGHT, 17, "#FFFFFF");
+        plane.layoutXProperty().bind(arcPane.widthProperty().multiply(0.5).subtract(8.5));
         plane.setLayoutY(10);
 
         arcPane.getChildren().addAll(arc, c1, c2, plane);
 
         HBox labels = new HBox();
         Label l1 = new Label("HYD  Hyderabad");
-        l1.setStyle("-fx-text-fill: #E2E8F0; -fx-font-size: 11; -fx-font-weight: bold;");
+        l1.setStyle("-fx-text-fill: #E2E8F0; -fx-font-size: 13; -fx-font-weight: bold;");
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
         Label l2 = new Label("DEL  New Delhi");
-        l2.setStyle("-fx-text-fill: #E2E8F0; -fx-font-size: 11; -fx-font-weight: bold;");
+        l2.setStyle("-fx-text-fill: #E2E8F0; -fx-font-size: 13; -fx-font-weight: bold;");
         labels.getChildren().addAll(l1, sp, l2);
 
         box.getChildren().addAll(arcPane, labels);
@@ -215,11 +219,11 @@ public class LoginScreen {
         panel.setStyle("-fx-background-color: #FFFFFF;");
         panel.setAlignment(Pos.CENTER_LEFT);
 
-        VBox head = new VBox(4);
+        VBox head = new VBox(6);
         Label title = new Label("Welcome back");
-        title.getStyleClass().add("login-title");
+        title.setStyle("-fx-font-size: 28; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
         Label subtitle = new Label("Sign in to manage trips or create a traveller account.");
-        subtitle.getStyleClass().add("login-tagline");
+        subtitle.setStyle("-fx-font-size: 14; -fx-text-fill: #64748B;");
         head.getChildren().addAll(title, subtitle);
 
         HBox tabBar = createTabBar();
